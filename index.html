@@ -235,6 +235,7 @@ footer{background:#0e1726;color:#b8c3d2;padding:40px 20px}
 <div class="comparebar" id="compareBar">
   <div class="compare-items" id="compareItems"></div>
   <button class="clear" id="clearCompare">Clear</button>
+  <button class="clear" id="saveComparison" type="button">Save</button>
   <button class="compare-go" id="openCompare">Compare</button>
 </div>
 
@@ -362,6 +363,7 @@ const phones =  [
 ];
 
 const selected = new Set();
+const wishlistIds = new Set();
 let activeFilter = "all";
 
 const productsEl = document.getElementById("products");
@@ -396,6 +398,7 @@ function render(){
   resultCount.textContent=`Showing ${list.length} of ${phones.length} phones`;
   productsEl.innerHTML=list.length?list.map(cardHTML).join(""):`<div class="empty">No phones match your filters. Try another search.</div>`;
   document.querySelectorAll("[data-compare]").forEach(btn=>btn.addEventListener("click",()=>toggleCompare(Number(btn.dataset.compare))));
+  document.querySelectorAll("[data-wishlist]").forEach(btn=>btn.addEventListener("click",()=>toggleWishlist(Number(btn.dataset.wishlist),btn)));
 }
 function cardHTML(p){
   const isSel=selected.has(p.id);
@@ -418,6 +421,7 @@ function cardHTML(p){
         <button class="btn compare ${isSel?"selected":""}" data-compare="${p.id}">${isSel?"✓ Added":"＋ Compare"}</button>
         <a class="btn buy" href="${p.amazon}" target="_blank" rel="sponsored nofollow noopener">Amazon</a>
       </div>
+      <button class="btn wishlist-btn" data-wishlist="${p.id}" type="button" style="width:100%;margin-top:8px;background:#fff0f2;color:#b42345;border:1px solid #ffd6de">${wishlistIds.has(p.id)?"♥ Saved":"♡ Save to wishlist"}</button>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
         <a class="btn" style="background:#f3f5f8;color:#27364d" href="${p.flipkart}" target="_blank" rel="sponsored nofollow noopener">Flipkart</a>
         <a class="btn" style="background:#f3f5f8;color:#27364d" href="${p.id===1?"https://www.motorola.in/":p.id===5||p.id===9?"https://www.vivo.com/in/":p.id===6?"https://www.iqoo.com/in/":p.id===7?"https://shop.lavamobiles.com/":p.id===8?"https://www.oppo.com/in/":"https://www.realme.com/in/"}" target="_blank" rel="noopener">Brand Store</a>
@@ -427,6 +431,45 @@ function cardHTML(p){
 }
 function escapeHtml(s){return s.replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
 
+async function toggleWishlist(id, button){
+  try {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) { location.href = "login.html"; return; }
+    const product = phones.find(p => p.id === id);
+    if (!product) return;
+    if (wishlistIds.has(id)) {
+      const { error } = await supabase.from("webi_wishlist").delete().eq("product_id", id);
+      if (error) throw error;
+      wishlistIds.delete(id);
+    } else {
+      const { error } = await supabase.from("webi_wishlist").insert({product_id:id,product_name:product.name,product_data:product});
+      if (error) throw error;
+      wishlistIds.add(id);
+    }
+    button.textContent = wishlistIds.has(id) ? "♥ Saved" : "♡ Save to wishlist";
+  } catch (error) { alert("Could not update wishlist: " + (error.message || "Please try again.")); }
+}
+async function loadWishlistIds(){
+  try {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    const { data, error } = await supabase.from("webi_wishlist").select("product_id");
+    if (error) throw error;
+    (data || []).forEach(item => wishlistIds.add(item.product_id));
+    render();
+  } catch (error) { console.warn("Webi wishlist could not be loaded:", error.message); }
+}
+async function saveCurrentComparison(){
+  if (selected.size < 2) { alert("Select at least two phones before saving a comparison."); return; }
+  try {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) { location.href = "login.html"; return; }
+    const products = [...selected].map(id => phones.find(p => p.id === id)).filter(Boolean);
+    const { error } = await supabase.from("webi_saved_comparisons").insert({title:products.map(p=>p.name).join(" vs "),products});
+    if (error) throw error;
+    alert("Comparison saved to your Webi account.");
+  } catch (error) { alert("Could not save comparison: " + (error.message || "Please try again.")); }
+}
 function toggleCompare(id){
   if(selected.has(id)) selected.delete(id);
   else {
@@ -514,6 +557,8 @@ renderQuickPicks(); render(); updateCompare();
 
 <script type="module">
   import { supabase } from "./js/supabase-client.js";
+  document.getElementById("saveComparison")?.addEventListener("click", saveCurrentComparison);
+  await loadWishlistIds();
   const authLink = document.getElementById("authNavLink");
 
   async function updateAuthNavigation(user) {
