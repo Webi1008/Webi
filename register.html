@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Create account | Webi</title><meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="css/auth.css"></head>
+<body><nav class="auth-nav"><a class="brand" href="index.html">Webi</a><a href="login.html">Sign in</a></nav>
+<main class="auth-shell"><section class="auth-card"><h1>Create your Webi account</h1><p class="auth-subtitle">Save favourite products and revisit comparisons.</p>
+<form id="register-form"><label class="field"><span>Full name</span><input id="fullName" type="text" autocomplete="name" maxlength="80" required></label><label class="field"><span>Email address</span><input id="email" type="email" autocomplete="email" required></label><label class="field"><span>Password (at least 8 characters)</span><input id="password" type="password" autocomplete="new-password" minlength="8" required></label><button class="primary-btn" type="submit">Create account</button></form>
+<p id="message" class="form-message" role="status" aria-live="polite"></p><p class="auth-foot">Already registered? <a href="login.html">Sign in</a></p></section></main>
+<script type="module">
+import {registerUser,showMessage} from "./js/auth.js";
+const form=document.querySelector("#register-form"),msg=document.querySelector("#message"),btn=form.querySelector("button");
+form.addEventListener("submit",async e=>{e.preventDefault();btn.disabled=true;try{const result=await registerUser({fullName:form.fullName.value.trim(),email:form.email.value.trim(),password:form.password.value});showMessage(msg,result.session?"Account created. You can sign in.":"Account created. Check your email to confirm your address.");form.reset();}catch(error){showMessage(msg,error.message,true);}finally{btn.disabled=false;}});
+</script></body></html>

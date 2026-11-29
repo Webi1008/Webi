@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in | Webi</title><meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="css/auth.css"></head>
+<body><nav class="auth-nav"><a class="brand" href="index.html">Webi</a><a href="register.html">Create account</a></nav>
+<main class="auth-shell"><section class="auth-card"><h1>Welcome back</h1><p class="auth-subtitle">Sign in to save products and revisit comparisons.</p>
+<form id="login-form"><label class="field"><span>Email address</span><input id="email" type="email" autocomplete="email" required></label><label class="field"><span>Password</span><input id="password" type="password" autocomplete="current-password" minlength="8" required></label><button class="primary-btn" type="submit">Sign in</button></form>
+<p id="message" class="form-message" role="status" aria-live="polite"></p><p class="auth-foot"><a href="forgot-password.html">Forgot password?</a></p><p class="auth-foot">New to Webi? <a href="register.html">Create an account</a></p></section></main>
+<script type="module">
+import {loginUser,getMyRole,showMessage} from "./js/auth.js";
+const form=document.querySelector("#login-form"),msg=document.querySelector("#message"),btn=form.querySelector("button");
+form.addEventListener("submit",async e=>{e.preventDefault();btn.disabled=true;btn.textContent="Signing in…";try{await loginUser(form.email.value.trim(),form.password.value);const role=await getMyRole();location.assign(role==="admin"?"admin.html":"account.html");}catch(error){showMessage(msg,error.message,true);btn.disabled=false;btn.textContent="Sign in";}});
+</script></body></html>
