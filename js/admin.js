@@ -37,7 +37,7 @@ let bulkReady = [];
 let bulkIssues = [];
 const bulkStatus = $("#bulkStatus"), bulkPreview = $("#bulkPreview"), bulkConfirm = $("#confirmBulkImport");
 function bulkMessage(text, error=false){bulkStatus.textContent=text;bulkStatus.className=error?"status error":"status";bulkStatus.classList.remove("hidden");}
-function csvCell(v){const s=String(v??"");return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+function csvCell(v){const s=Array.isArray(v)?v.join(";"):String(v??"");return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
 function downloadCsv(filename, rows, columns=BULK_COLUMNS){
   const csv=[columns.join(","),...rows.map(row=>columns.map(k=>csvCell(row[k])).join(","))].join("\r\n");
   const blob=new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"});
