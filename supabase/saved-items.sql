@@ -25,3 +25,5 @@ create policy "Users manage their own saved comparisons" on public.webi_saved_co
 using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create index if not exists webi_wishlist_user_created_idx on public.webi_wishlist (user_id, created_at desc);
 create index if not exists webi_saved_comparisons_user_created_idx on public.webi_saved_comparisons (user_id, created_at desc);
+
+grant select, insert, delete on public.webi_wishlist, public.webi_saved_comparisons to authenticated;

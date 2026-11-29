@@ -25,6 +25,27 @@ create table if not exists public.comparison_history (
  user_id uuid not null references auth.users(id) on delete cascade,
  product_ids bigint[] not null, created_at timestamptz not null default now()
 );
+
+-- Tables used by the current comparison page and account page.
+-- These intentionally store the page's product snapshots (JSONB), because
+-- the catalogue currently lives in the static phones array in index.html.
+create table if not exists public.webi_wishlist (
+ id uuid primary key default gen_random_uuid(),
+ user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+ product_id integer not null,
+ product_name text not null,
+ product_data jsonb not null default '{}'::jsonb,
+ created_at timestamptz not null default now(),
+ constraint webi_wishlist_user_product_unique unique (user_id,product_id)
+);
+create table if not exists public.webi_saved_comparisons (
+ id uuid primary key default gen_random_uuid(),
+ user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+ title text not null,
+ products jsonb not null default '[]'::jsonb,
+ created_at timestamptz not null default now()
+);
+
 alter table public.profiles enable row level security;
 alter table public.user_roles enable row level security;
 alter table public.products enable row level security;
@@ -54,6 +75,7 @@ grant select on public.products to anon,authenticated;
 grant select,update on public.profiles to authenticated;
 grant select,insert,delete on public.wishlists to authenticated;
 grant select,insert,delete on public.comparison_history to authenticated;
+grant select,insert,delete on public.webi_wishlist, public.webi_saved_comparisons to authenticated;
 revoke all on public.user_roles from anon,authenticated;
 
 drop policy if exists profile_select_own on public.profiles;
@@ -74,6 +96,16 @@ drop policy if exists wishlist_owner_all on public.wishlists;
 create policy wishlist_owner_all on public.wishlists for all to authenticated using((select auth.uid())=user_id) with check((select auth.uid())=user_id);
 drop policy if exists comparison_owner_all on public.comparison_history;
 create policy comparison_owner_all on public.comparison_history for all to authenticated using((select auth.uid())=user_id) with check((select auth.uid())=user_id);
+
+drop policy if exists webi_wishlist_owner_all on public.webi_wishlist;
+create policy webi_wishlist_owner_all on public.webi_wishlist for all to authenticated
+using ((select auth.uid())=user_id) with check ((select auth.uid())=user_id);
+drop policy if exists webi_saved_comparisons_owner_all on public.webi_saved_comparisons;
+create policy webi_saved_comparisons_owner_all on public.webi_saved_comparisons for all to authenticated
+using ((select auth.uid())=user_id) with check ((select auth.uid())=user_id);
+
+create index if not exists webi_wishlist_user_created_idx on public.webi_wishlist(user_id,created_at desc);
+create index if not exists webi_saved_comparisons_user_created_idx on public.webi_saved_comparisons(user_id,created_at desc);
 
 -- After registering your own account, run this once in SQL Editor:
 -- update public.user_roles set role='admin'
