@@ -29,6 +29,20 @@ body{background:#f4f7fc;color:#152238;font-family:Inter,system-ui,-apple-system,
 .status.error{background:#fff1f2;color:#b4233c}
 .hidden{display:none!important}
 @media(max-width:760px){.admin-grid{grid-template-columns:1fr}.admin-form{grid-template-columns:1fr}.admin-form .wide{grid-column:auto}.admin-head h1{font-size:27px}}
+
+.bulk-actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.bulk-upload{border:1px dashed #b8c9df;background:#f8fbff;border-radius:14px;padding:18px;margin:14px 0}
+.bulk-file-label{display:block;font-weight:800;margin-bottom:9px}
+.bulk-upload input{max-width:100%}.bulk-help{font-size:12px;margin:8px 0 0}
+.bulk-preview{overflow:auto;margin:14px 0;border:1px solid #e5eaf1;border-radius:12px}
+.bulk-summary{display:flex;gap:10px;flex-wrap:wrap;padding:12px;background:#f7f9fc;border-bottom:1px solid #e5eaf1;font-size:13px;font-weight:750}
+.bulk-summary span{padding:6px 9px;border-radius:8px;background:#fff}
+.bulk-errors{padding:12px;color:#9b263b;font-size:12px;max-height:150px;overflow:auto}
+.bulk-table{border-collapse:collapse;width:100%;min-width:620px;font-size:12px}
+.bulk-table th,.bulk-table td{padding:9px;border-bottom:1px solid #edf0f4;text-align:left;vertical-align:top}
+.bulk-table th{background:#f7f9fc;position:sticky;top:0}
+.bulk-good{color:#087443;font-weight:800}.bulk-bad{color:#b4233c;font-weight:800}
+@media(max-width:760px){.bulk-actions .admin-btn{width:100%}}
 </style>
 </head>
 <body>
@@ -65,6 +79,22 @@ body{background:#f4f7fc;color:#152238;font-family:Inter,system-ui,-apple-system,
 <div id="adminListSection" class="hidden"><h3 style="margin:20px 0 4px">Current administrators</h3><div id="adminList" class="admin-table-wrap"></div></div>
 <p id="adminHelp" class="muted" style="margin-top:12px;font-size:13px"></p>
 </article></section>
+<section class="admin-card bulk-card">
+<h2>Bulk Product Manager</h2>
+<p class="muted">Upload a CSV file to add hundreds of products at once. This works across all Webi categories.</p>
+<div class="bulk-actions">
+<button class="admin-btn secondary" id="downloadCsvTemplate" type="button">Download CSV template</button>
+<button class="admin-btn secondary" id="exportProductsCsv" type="button">Export all products</button>
+</div>
+<div class="bulk-upload">
+<label class="bulk-file-label" for="bulkCsvFile">Choose product CSV file</label>
+<input id="bulkCsvFile" type="file" accept=".csv,text/csv">
+<p class="muted bulk-help">CSV only · Maximum 2 MB and 5,000 rows. Required columns: name and category. Existing products are never overwritten.</p>
+</div>
+<div id="bulkStatus" class="status hidden" role="status"></div>
+<div id="bulkPreview" class="bulk-preview hidden"></div>
+<div class="admin-actions"><button class="admin-btn" id="confirmBulkImport" type="button" disabled>Import valid products</button><button class="admin-btn secondary" id="clearBulkImport" type="button">Clear preview</button></div>
+</section>
 <section class="admin-card"><h2>Product catalogue</h2><p class="muted">Edit or remove records in the products table.</p><div id="productList" class="admin-table-wrap">Loading products…</div></section>
 </div></main>
 <script type="module" src="js/admin.js"></script>
