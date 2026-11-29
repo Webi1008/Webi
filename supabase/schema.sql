@@ -51,6 +51,8 @@ alter table public.user_roles enable row level security;
 alter table public.products enable row level security;
 alter table public.wishlists enable row level security;
 alter table public.comparison_history enable row level security;
+alter table public.webi_wishlist enable row level security;
+alter table public.webi_saved_comparisons enable row level security;
 
 -- Signup metadata can populate a name, but can never choose a role.
 create or replace function public.handle_new_user()
