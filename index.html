@@ -148,7 +148,7 @@ footer{background:#0e1726;color:#b8c3d2;padding:40px 20px}
     <p>Compare prices, processors, displays, cameras, batteries, RAM and storage — then shortlist the phone that fits your budget.</p>
     <div class="hero-meta">
       <span class="pill">Updated: 13 October 2026</span>
-      <span class="pill">100 phones</span>
+      <span class="pill" id="phoneCountPill">Live catalogue</span>
       <span class="pill">5G options</span>
       <span class="pill">Compare up to 3</span>
     </div>
@@ -329,12 +329,12 @@ function cardHTML(p){
       <div class="brand">${escapeHtml(p.brand)}</div>
       <h3>${escapeHtml(p.name)}</h3>
       <div class="price">${rupee(p.price)}</div>
-      <div class="rating">★★★★★ <span style="color:#667085">${p.rating}/5</span></div>
-      <div class="tags"><span class="tag">5G</span><span class="tag">${p.ram}GB RAM</span><span class="tag">${p.storage}GB</span><span class="tag">${p.battery}mAh</span></div>
+      <div class="rating">★★★★★ <span style="color:#667085">${p.rating==null?"Not rated":p.rating+"/5"}</span></div>
+      <div class="tags">${p.ram?`<span class="tag">${p.ram}GB RAM</span>`:""}${p.storage?`<span class="tag">${p.storage}GB storage</span>`:""}${p.battery?`<span class="tag">${p.battery.toLocaleString("en-IN")}mAh</span>`:""}<span class="tag">5G</span></div>
       <div class="specs">
-        <div class="spec"><b>Processor</b><span>${escapeHtml(p.processor)}</span></div>
-        <div class="spec"><b>Display</b><span>${escapeHtml(p.display)}</span></div>
-        <div class="spec"><b>Camera</b><span>${escapeHtml(p.camera)}</span></div>
+        <div class="spec"><b>Processor</b><span>${escapeHtml(p.processor||"—")}</span></div>
+        <div class="spec"><b>Display</b><span>${escapeHtml(p.display||"—")}</span></div>
+        <div class="spec"><b>Camera</b><span>${escapeHtml(p.camera||"—")}</span></div>
       </div>
       <div class="actions">
         <button class="btn compare ${isSel?"selected":""}" data-compare="${p.id}">${isSel?"✓ Added":"＋ Compare"}</button>
@@ -408,13 +408,13 @@ function updateCompare(){
   }
   const rows=[
     ["Price",...arr.map(p=>rupee(p.price))],
-    ["Rating",...arr.map(p=>`${p.rating}/5`)],
+    ["Rating",...arr.map(p=>p.rating==null?"—":`${p.rating}/5`)],
     ["Processor",...arr.map(p=>p.processor)],
-    ["RAM",...arr.map(p=>p.ram+" GB")],
-    ["Storage",...arr.map(p=>p.storage+" GB")],
+    ["RAM",...arr.map(p=>p.ram?p.ram+" GB":"—")],
+    ["Storage",...arr.map(p=>p.storage?p.storage+" GB":"—")],
     ["Display",...arr.map(p=>p.display)],
     ["Rear camera",...arr.map(p=>p.camera)],
-    ["Battery",...arr.map(p=>p.battery.toLocaleString("en-IN")+" mAh")],
+    ["Battery",...arr.map(p=>p.battery?p.battery.toLocaleString("en-IN")+" mAh":"—")],
     ["5G","✓","✓","✓"].slice(0,arr.length+1)
   ];
   document.getElementById("compareTable").innerHTML=
@@ -451,7 +451,8 @@ const schema={
   ]}
  ]
 };
-document.getElementById("schema").textContent=JSON.stringify(schema);
+function updateStructuredData(){schema["@graph"][2].numberOfItems=phones.length;schema["@graph"][2].itemListElement=phones.map((p,i)=>({"@type":"ListItem","position":i+1,"name":p.name,"url":"https://www.google.com/search?q="+encodeURIComponent(p.name+" India")}));document.getElementById("schema").textContent=JSON.stringify(schema);}
+updateStructuredData();
 
 function renderQuickPicks(){
   if(!phones.length){document.getElementById("quickPicks").innerHTML="<div class=\"empty\">Smartphone picks will appear here when catalogue data is available.</div>";return;}
@@ -460,9 +461,9 @@ function renderQuickPicks(){
   const bestDisplay=phones.find(p=>String(p.display||"").toLowerCase().includes("amoled")) || phones[0];
   const bestValue=phones.reduce((a,b)=>valueScore(b)>valueScore(a)?b:a);
   const picks=[
-   ["Best Battery",bestBatt,"8,000mAh"],
-   ["Performance Pick",bestPerf,"Snapdragon 6 Gen 4"],
-   ["AMOLED Pick",bestDisplay,"AMOLED 120Hz"],
+   ["Best Battery",bestBatt,bestBatt.battery.toLocaleString("en-IN")+"mAh"],
+   ["Performance Pick",bestPerf,bestPerf.processor||"Performance pick"],
+   ["AMOLED Pick",bestDisplay,bestDisplay.display||"Display pick"],
    ["Value Pick",bestValue,"Balanced specs"]
   ];
   document.getElementById("quickPicks").innerHTML=picks.map(x=>`<div class="best"><small>${x[0]}</small><h3>${escapeHtml(x[1].name)}</h3><strong>${x[2]}</strong><p style="margin-top:7px;color:#667085">${rupee(x[1].price)} · ${x[1].ram}GB/${x[1].storage}GB</p></div>`).join("");
@@ -481,7 +482,7 @@ async function loadPhones(){
     .order("rank",{ascending:true,nullsFirst:false}).order("created_at",{ascending:false});
   if(error){productsEl.innerHTML='<div class="empty">Smartphones could not be loaded. Please refresh the page.</div>';resultCount.textContent="Could not load live catalogue";console.error("Webi smartphone catalogue:",error.message);return;}
   phones=(data||[]).map((p,i)=>({id:Number(p.id),rank:Number(p.rank)||i+1,brand:p.brand||"Other",name:p.name,price:p.price==null?null:Number(p.price),rating:p.rating==null?null:Number(p.rating),ram:Number(p.ram)||0,storage:Number(p.storage)||0,battery:Number(p.battery)||0,display:p.display||"",processor:p.processor||"",camera:p.camera||"",front:p.front_camera||"",tag:p.tag||"Smartphone",flags:Array.isArray(p.flags)?p.flags:[],amazon:p.amazon_url||p.retailer_url||"",flipkart:p.flipkart_url||""}));
-  populateBrandOptions();renderQuickPicks();render();updateCompare();updateStructuredData();
+  populateBrandOptions();renderQuickPicks();render();updateCompare();updateStructuredData();document.getElementById("phoneCountPill").textContent=phones.length+" phones in catalogue";
 }
 </script>
 
