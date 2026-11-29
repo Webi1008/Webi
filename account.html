@@ -1,4 +1,31 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My account | Webi</title><meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="css/auth.css"></head>
-<body><nav class="auth-nav"><a class="brand" href="index.html">Webi</a><a href="index.html">Browse products</a></nav><main class="account-shell"><section class="account-card"><h1>My Webi account</h1><p id="welcome">Loading your account…</p><button class="secondary-btn" id="logout">Sign out</button></section><section class="account-card"><h2>Your Webi features</h2><p>Wishlist and comparison history will be connected in the next integration stage.</p></section></main>
-<script type="module">import {requireSignedIn,bindLogout} from "./js/auth.js";const user=await requireSignedIn();if(user){document.querySelector("#welcome").textContent="Signed in as "+user.email;bindLogout(document.querySelector("#logout"));}</script></body></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My account | Webi</title><meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="css/auth.css">
+<style>.saved-list{display:grid;gap:12px}.saved-item{border:1px solid var(--webi-line);border-radius:12px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:12px}.saved-item p{margin:4px 0 0;color:var(--webi-muted);font-size:13px}.remove-btn{border:1px solid #f0c8ce;background:#fff7f8;color:#a3233d;border-radius:9px;padding:8px 10px;cursor:pointer}.empty-state{color:var(--webi-muted);padding:12px 0}</style></head>
+<body><nav class="auth-nav"><a class="brand" href="index.html">Webi</a><a href="index.html">Browse products</a></nav>
+<main class="account-shell">
+<section class="account-card"><h1>My Webi account</h1><p id="welcome">Loading your account…</p><p id="message" class="form-message" role="status"></p><button class="secondary-btn" id="logout">Sign out</button></section>
+<section class="account-card"><h2>♡ Your wishlist</h2><p class="auth-subtitle">Products you have saved to revisit later.</p><div id="wishlist" class="saved-list">Loading wishlist…</div></section>
+<section class="account-card"><h2>⚖ Saved comparisons</h2><p class="auth-subtitle">Your saved side-by-side phone comparisons.</p><div id="comparisons" class="saved-list">Loading comparisons…</div></section>
+</main>
+<script type="module">
+import {supabase} from "./js/supabase-client.js";
+import {requireSignedIn,bindLogout} from "./js/auth.js";
+const user=await requireSignedIn();
+const wishlistEl=document.querySelector("#wishlist"), comparisonsEl=document.querySelector("#comparisons");
+if(user){document.querySelector("#welcome").textContent="Signed in as "+user.email;bindLogout(document.querySelector("#logout"));await Promise.all([loadWishlist(),loadComparisons()]);}
+function safe(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function loadWishlist(){
+ const {data,error}=await supabase.from("webi_wishlist").select("id,product_id,product_name,created_at").order("created_at",{ascending:false});
+ if(error){wishlistEl.textContent="Could not load wishlist: "+error.message;return;}
+ if(!data?.length){wishlistEl.innerHTML='<p class="empty-state">Your wishlist is empty. Save a phone from the comparison page.</p>';return;}
+ wishlistEl.innerHTML=data.map(x=>'<div class="saved-item"><div><strong>'+safe(x.product_name)+'</strong><p>Product saved to your account</p></div><button class="remove-btn" data-remove-wishlist="'+safe(x.id)+'">Remove</button></div>').join("");
+ wishlistEl.querySelectorAll("[data-remove-wishlist]").forEach(b=>b.addEventListener("click",async()=>{b.disabled=true;const {error}=await supabase.from("webi_wishlist").delete().eq("id",b.dataset.removeWishlist);if(error){alert(error.message);b.disabled=false;}else await loadWishlist();}));
+}
+async function loadComparisons(){
+ const {data,error}=await supabase.from("webi_saved_comparisons").select("id,title,products,created_at").order("created_at",{ascending:false});
+ if(error){comparisonsEl.textContent="Could not load comparisons: "+error.message;return;}
+ if(!data?.length){comparisonsEl.innerHTML='<p class="empty-state">No saved comparisons yet. Select two or three phones and press Save.</p>';return;}
+ comparisonsEl.innerHTML=data.map(x=>'<div class="saved-item"><div><strong>'+safe(x.title||"Phone comparison")+'</strong><p>'+safe((x.products||[]).length)+' phones · '+safe(new Date(x.created_at).toLocaleDateString())+'</p></div><button class="remove-btn" data-remove-comparison="'+safe(x.id)+'">Remove</button></div>').join("");
+ comparisonsEl.querySelectorAll("[data-remove-comparison]").forEach(b=>b.addEventListener("click",async()=>{b.disabled=true;const {error}=await supabase.from("webi_saved_comparisons").delete().eq("id",b.dataset.removeComparison);if(error){alert(error.message);b.disabled=false;}else await loadComparisons();}));
+}
+</script></body></html>
