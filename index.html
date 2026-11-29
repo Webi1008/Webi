@@ -505,7 +505,7 @@ async function loadPhones(){
 
     try {
       const { data, error } = await supabase.rpc("get_my_role");
-      const isAdmin = !error && data === "admin";
+      const isAdmin = !error && (data === "admin" || data === "super_admin");
       authLink.href = isAdmin ? "admin.html" : "account.html";
       authLink.textContent = isAdmin ? "Admin Dashboard" : "My Account";
       authLink.setAttribute("aria-label", isAdmin ? "Open Webi admin dashboard" : "Open your Webi account");
