@@ -131,9 +131,10 @@ async function runBulkImport(){
     }else inserted+=(data||[]).length;
   }
   bulkConfirm.textContent="Import complete";bulkMessage("Import finished: "+inserted+" added, "+failed.length+" failed. Existing products were not overwritten.",failed.length>0);
-  if(failed.length){bulkIssues=failed.slice(0,100);showBulkPreview();}
+  bulkReady=[];bulkConfirm.disabled=true;bulkConfirm.textContent="Import complete";
+  if(failed.length){bulkIssues=failed.slice(0,100);bulkPreview.insertAdjacentHTML("beforeend",'<div class="bulk-errors"><strong>Rows that could not be imported:</strong><br>'+bulkIssues.map(esc).join("<br>")+'</div>');}
   await loadProducts();
-  if(!failed.length){$("#bulkCsvFile").value="";bulkRows=[];bulkReady=[];bulkPreview.classList.add("hidden");}
+  if(!failed.length){$("#bulkCsvFile").value="";bulkRows=[];bulkPreview.classList.add("hidden");}
 }
 async function exportAllProducts(){
   bulkMessage("Preparing product export…");
