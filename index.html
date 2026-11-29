@@ -80,6 +80,17 @@ button,input,select{font:inherit}
 .buy{background:var(--blue);color:#fff}
 .buy:hover{background:#004bbd}
 .empty{padding:40px;text-align:center;color:var(--muted);grid-column:1/-1}
+.admin-product-card{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 8px 25px rgba(18,39,75,.05);display:flex;flex-direction:column}
+.admin-product-image{height:210px;background:linear-gradient(145deg,#eef4ff,#f8fbff);display:flex;align-items:center;justify-content:center;padding:16px}
+.admin-product-image img{width:100%;height:100%;object-fit:contain}
+.admin-product-placeholder{font-size:42px;font-weight:900;color:#9bb8e8}
+.admin-product-body{padding:18px;display:flex;flex:1;flex-direction:column}
+.admin-product-category{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:#78869b;font-weight:850}
+.admin-product-body h3{font-size:20px;line-height:1.25;margin:5px 0}
+.admin-product-brand{color:var(--muted);font-size:13px}
+.admin-product-price{font-size:24px;font-weight:950;margin:9px 0 14px}
+.admin-product-buy{display:block;margin-top:auto;background:var(--blue);color:#fff;text-align:center;border-radius:10px;padding:11px;font-weight:850}
+
 .panel{padding:28px;margin-top:35px}
 .panel h2{font-size:28px;margin-bottom:5px}
 .panel-sub{color:var(--muted);margin-bottom:18px}
@@ -180,6 +191,13 @@ footer{background:#0e1726;color:#b8c3d2;padding:40px 20px}
   </div>
 
   <section id="products" class="grid" aria-live="polite"></section>
+
+  <section class="panel" id="adminProducts">
+    <h2>✨ Fresh from Webi</h2>
+    <p class="panel-sub">New products added by the Webi team.</p>
+    <div id="adminProductsStatus" class="panel-sub" role="status">Loading latest products…</div>
+    <div id="adminProductsGrid" class="grid"></div>
+  </section>
 
   <section class="panel" id="compare">
     <h2>⚖️ Side-by-side comparison</h2>
@@ -588,6 +606,78 @@ renderQuickPicks(); render(); updateCompare();
   supabase.auth.onAuthStateChange((_event, session) => {
     updateAuthNavigation(session?.user ?? null);
   });
+</script>
+
+
+<script type="module">
+  import { supabase } from "./js/supabase-client.js";
+
+  const adminProductsGrid = document.getElementById("adminProductsGrid");
+  const adminProductsStatus = document.getElementById("adminProductsStatus");
+
+  function safeText(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+    }[char]));
+  }
+
+  function validHttpUrl(value) {
+    try {
+      const url = new URL(value);
+      return url.protocol === "https:" || url.protocol === "http:" ? url.href : "";
+    } catch {
+      return "";
+    }
+  }
+
+  async function loadAdminProducts() {
+    try {
+      const { data, error } = await supabase
+        .from("products")
+        .select("id,name,brand,category,price,image,retailer_url,created_at")
+        .order("created_at", { ascending: false })
+        .limit(24);
+
+      if (error) throw error;
+
+      if (!data || data.length === 0) {
+        adminProductsStatus.textContent = "No products added yet. New products will appear here after an admin adds them.";
+        return;
+      }
+
+      adminProductsStatus.textContent = `Showing ${data.length} latest product${data.length === 1 ? "" : "s"} added by Webi admins.`;
+      adminProductsGrid.innerHTML = data.map(product => {
+        const imageUrl = validHttpUrl(product.image);
+        const retailerUrl = validHttpUrl(product.retailer_url);
+        const price = Number(product.price);
+        const priceText = Number.isFinite(price)
+          ? "₹" + price.toLocaleString("en-IN", { maximumFractionDigits: 2 })
+          : "Price not listed";
+
+        return `<article class="admin-product-card">
+          <div class="admin-product-image">
+            ${imageUrl
+              ? `<img src="${safeText(imageUrl)}" alt="${safeText(product.name)}" loading="lazy" referrerpolicy="no-referrer">`
+              : `<span class="admin-product-placeholder">W</span>`}
+          </div>
+          <div class="admin-product-body">
+            <div class="admin-product-category">${safeText(product.category || "Product")}</div>
+            <h3>${safeText(product.name)}</h3>
+            <div class="admin-product-brand">${safeText(product.brand || "Webi selection")}</div>
+            <div class="admin-product-price">${priceText}</div>
+            ${retailerUrl
+              ? `<a class="admin-product-buy" href="${safeText(retailerUrl)}" target="_blank" rel="nofollow sponsored noopener">View Deal</a>`
+              : ""}
+          </div>
+        </article>`;
+      }).join("");
+    } catch (error) {
+      console.error("Webi admin products could not be loaded:", error);
+      adminProductsStatus.textContent = "Latest products could not be loaded right now. Please refresh and try again.";
+    }
+  }
+
+  loadAdminProducts();
 </script>
 
 </body>
