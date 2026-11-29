@@ -433,12 +433,12 @@ function escapeHtml(s){return s.replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;","
 
 async function toggleWishlist(id, button){
   try {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { user } } = await window.webiSupabase.auth.getUser();
     if (!user) { location.href = "login.html"; return; }
     const product = phones.find(p => p.id === id);
     if (!product) return;
     if (wishlistIds.has(id)) {
-      const { error } = await supabase.from("webi_wishlist").delete().eq("product_id", id);
+      const { error } = await window.webiSupabase.from("webi_wishlist").delete().eq("product_id", id);
       if (error) throw error;
       wishlistIds.delete(id);
     } else {
@@ -465,7 +465,7 @@ async function saveCurrentComparison(){
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { location.href = "login.html"; return; }
     const products = [...selected].map(id => phones.find(p => p.id === id)).filter(Boolean);
-    const { error } = await supabase.from("webi_saved_comparisons").insert({title:products.map(p=>p.name).join(" vs "),products});
+    const { error } = await window.webiSupabase.from("webi_saved_comparisons").insert({title:products.map(p=>p.name).join(" vs "),products});
     if (error) throw error;
     alert("Comparison saved to your Webi account.");
   } catch (error) { alert("Could not save comparison: " + (error.message || "Please try again.")); }
@@ -557,6 +557,7 @@ renderQuickPicks(); render(); updateCompare();
 
 <script type="module">
   import { supabase } from "./js/supabase-client.js";
+  window.webiSupabase = supabase;
   document.getElementById("saveComparison")?.addEventListener("click", saveCurrentComparison);
   await loadWishlistIds();
   const authLink = document.getElementById("authNavLink");
