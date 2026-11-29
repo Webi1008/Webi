@@ -47,7 +47,16 @@ body{background:#f4f7fc;color:#152238;font-family:Inter,system-ui,-apple-system,
 <label>Category<input id="productCategory" maxlength="100" placeholder="Smartphones"></label>
 <label>Price (₹)<input id="productPrice" type="number" min="0" step="0.01"></label>
 <label class="wide">Image URL<input id="productImage" type="url" placeholder="https://…"></label>
-<label class="wide">Retailer URL<input id="productUrl" type="url" placeholder="https://…"></label>
+<label class="wide">Amazon / Main Retailer URL<input id="productUrl" type="url" placeholder="https://…"></label>
+<label class="wide">Flipkart URL<input id="productFlipkartUrl" type="url" placeholder="https://…"></label>
+<details class="wide"><summary>Smartphone comparison details (optional)</summary><div class="admin-form" style="margin-top:12px">
+<label>Rank<input id="productRank" type="number" min="1" step="1"></label><label>Rating (out of 5)<input id="productRating" type="number" min="0" max="5" step="0.1"></label>
+<label>RAM (GB)<input id="productRam" type="number" min="1" step="1"></label><label>Storage (GB)<input id="productStorage" type="number" min="1" step="1"></label>
+<label>Battery (mAh)<input id="productBattery" type="number" min="1" step="1"></label><label>Display<input id="productDisplay" maxlength="120" placeholder="6.7 inch AMOLED 120Hz"></label>
+<label>Processor<input id="productProcessor" maxlength="120"></label><label>Rear camera<input id="productCamera" maxlength="120"></label>
+<label>Front camera<input id="productFrontCamera" maxlength="80"></label><label>Badge / Tag<input id="productTag" maxlength="80"></label>
+<label class="wide">Filter tags (comma separated)<input id="productFlags" placeholder="battery, display, camera"></label>
+</div></details>
 <div class="admin-actions wide"><button class="admin-btn" id="saveProduct" type="submit">Save product</button><button class="admin-btn secondary" id="cancelEdit" type="button">Clear form</button></div>
 </form></article>
 <article class="admin-card">
