@@ -101,10 +101,16 @@ async function prepareBulkImport(file){
     const headerLine=String(await file.text()).split(/\r?\n/,1)[0].replace(/^\uFEFF/,"").toLowerCase();
     for(const h of required)if(!headerLine.split(",").map(x=>x.trim().replace(/[\s-]+/g,"_")).includes(h))throw new Error("Missing required column: "+h);
     const normalized=records.map(normalizeProductRow);
-    const existingResult=await supabase.from("products").select("id,name,brand,category,catalog_key").range(0,9999);
-    if(existingResult.error)throw new Error("Could not check existing products for duplicates: "+existingResult.error.message);
-    const existingKeys=new Set((existingResult.data||[]).map(p=>keyFor(p)));
-    const existingCatalog=new Set((existingResult.data||[]).map(p=>String(p.catalog_key||"").toLowerCase()).filter(Boolean));
+    const existingProducts=[];let existingOffset=0;
+    while(true){
+      const existingResult=await supabase.from("products").select("id,name,brand,category,catalog_key").order("id",{ascending:true}).range(existingOffset,existingOffset+999);
+      if(existingResult.error)throw new Error("Could not check existing products for duplicates: "+existingResult.error.message);
+      existingProducts.push(...(existingResult.data||[]));
+      if(!existingResult.data||existingResult.data.length<1000)break;
+      existingOffset+=1000;
+    }
+    const existingKeys=new Set(existingProducts.map(p=>keyFor(p)));
+    const existingCatalog=new Set(existingProducts.map(p=>String(p.catalog_key||"").toLowerCase()).filter(Boolean));
     const fileKeys=new Set(),fileCatalog=new Set();
     bulkRows=normalized.map(r=>{
       const cat=String(r.product.catalog_key||"").toLowerCase(),key=keyFor(r.product);
