@@ -59,7 +59,7 @@ export async function requireAdmin() {
   if (!user) return null;
 
   const role = await getMyRole();
-  if (role !== "admin") {
+  if (role !== "admin" && role !== "super_admin") {
     window.location.replace(WEBI_BASE + "account.html");
     return null;
   }
