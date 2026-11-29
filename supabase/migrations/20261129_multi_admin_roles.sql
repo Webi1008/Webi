@@ -122,24 +122,7 @@ $$;
 revoke all on function public.webi_set_admin_role(text, text) from public, anon;
 grant execute on function public.webi_set_admin_role(text, text) to authenticated;
 
--- Bootstrap the existing Webi owner account as the first Super Admin.
-update public.user_roles ur
-set role = 'super_admin'
-from auth.users au
-where au.id = ur.user_id
-  and lower(au.email) = lower('abhisheknaik440@gmail.com');
-
-do $$
-begin
-  if not exists (
-    select 1 from public.user_roles ur
-    join auth.users au on au.id = ur.user_id
-    where lower(au.email) = lower('abhisheknaik440@gmail.com')
-      and ur.role = 'super_admin'
-  ) then
-    raise exception 'Could not bootstrap Super Admin: owner account not found. Confirm the owner has completed signup, then run the owner-role update.';
-  end if;
-end;
-$$;
+-- Bootstrap the first Super Admin separately using the exact registered account email.
+-- See supabase/bootstrap_super_admin.sql. Do not guess or hardcode an email here.
 
 commit;
