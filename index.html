@@ -126,7 +126,7 @@ footer{background:#0e1726;color:#b8c3d2;padding:40px 20px}
     <a href="../">Home</a>
     <a href="#compare">Compare</a>
     <a href="#contact">Contact</a>
-    <a href="login.html">Login / Account</a>
+    <a href="login.html" id="authNavLink" aria-label="Sign in or open your Webi account">Login / Sign up</a>
     </div>
   </nav>
 </header>
@@ -511,5 +511,38 @@ function score(p,type){
 function valueScore(p){return (p.ram*10)+(p.battery/1000)+score(p,"performance")/10-p.price/1000}
 renderQuickPicks(); render(); updateCompare();
 </script>
+
+<script type="module">
+  import { supabase } from "./js/supabase-client.js";
+  const authLink = document.getElementById("authNavLink");
+
+  async function updateAuthNavigation(user) {
+    if (!authLink) return;
+    if (!user) {
+      authLink.href = "login.html";
+      authLink.textContent = "Login / Sign up";
+      authLink.setAttribute("aria-label", "Sign in or create a Webi account");
+      return;
+    }
+
+    try {
+      const { data, error } = await supabase.rpc("get_my_role");
+      const isAdmin = !error && data === "admin";
+      authLink.href = isAdmin ? "admin.html" : "account.html";
+      authLink.textContent = isAdmin ? "Admin Dashboard" : "My Account";
+      authLink.setAttribute("aria-label", isAdmin ? "Open Webi admin dashboard" : "Open your Webi account");
+    } catch (error) {
+      authLink.href = "account.html";
+      authLink.textContent = "My Account";
+    }
+  }
+
+  const { data: { user } } = await supabase.auth.getUser();
+  await updateAuthNavigation(user);
+  supabase.auth.onAuthStateChange((_event, session) => {
+    updateAuthNavigation(session?.user ?? null);
+  });
+</script>
+
 </body>
 </html>
