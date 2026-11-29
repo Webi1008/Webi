@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Best Smartphones Under ₹20,000 in India (August 2026) | Webi</title>
+<title>Best Smartphones Under ₹20,000 in India | Webi</title>
 <meta name="description" content="Compare the best smartphones under ₹20,000 in India for August 2026. Compare price, processor, RAM, storage, display, camera, battery and 5G features on Webi.">
 <meta name="keywords" content="best smartphones under 20000, best phones under 20000 India, smartphones under 20000 2026, best 5G phones under 20000, Webi">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -137,7 +137,7 @@ footer{background:#0e1726;color:#b8c3d2;padding:40px 20px}
     <a href="../">Home</a>
     <a href="#compare">Compare</a>
     <a href="#contact">Contact</a>
-    <a href="login.html" id="authNavLink" aria-label="Sign in or open your Webi account">Login / Sign up</a>
+    <a href="../login.html" id="authNavLink" aria-label="Sign in or open your Webi account">Login / Sign up</a>
     </div>
   </nav>
 </header>
@@ -147,7 +147,7 @@ footer{background:#0e1726;color:#b8c3d2;padding:40px 20px}
     <h1>Best Smartphones Under ₹20,000 in India</h1>
     <p>Compare prices, processors, displays, cameras, batteries, RAM and storage — then shortlist the phone that fits your budget.</p>
     <div class="hero-meta">
-      <span class="pill">Updated: 13 October 2026</span>
+      <span class="pill">Live catalogue</span>
       <span class="pill" id="phoneCountPill">Live catalogue</span>
       <span class="pill">5G options</span>
       <span class="pill">Compare up to 3</span>
@@ -243,8 +243,8 @@ footer{background:#0e1726;color:#b8c3d2;padding:40px 20px}
     <p class="panel-sub">Continue comparing products before you buy.</p>
     <div class="chips">
       <a class="chip" href="../">All Products</a>
-      <a class="chip" href="../best-laptops-under-50000/">Best Laptops Under ₹50K</a>
-      <a class="chip" href="../best-earbuds-under-5000/">Best Earbuds Under ₹5K</a>
+      <a class="chip" href="../#catalogue">Best Laptops Under ₹50K</a>
+      <a class="chip" href="../#catalogue">Best Earbuds Under ₹5K</a>
     </div>
     <p class="note">Retailer buttons below use retailer search pages rather than unverified individual product URLs. This avoids broken links when a product listing changes.</p>
   </section>
@@ -353,7 +353,7 @@ function escapeHtml(s){return String(s ?? "").replace(/[&<>"']/g,m=>({"&":"&amp;
 async function toggleWishlist(id, button){
   try {
     const { data: { user } } = await window.webiSupabase.auth.getUser();
-    if (!user) { location.href = "login.html"; return; }
+    if (!user) { location.href = "../login.html"; return; }
     const product = phones.find(p => p.id === id);
     if (!product) return;
     if (wishlistIds.has(id)) {
@@ -382,7 +382,7 @@ async function saveCurrentComparison(){
   if (selected.size < 2) { alert("Select at least two phones before saving a comparison."); return; }
   try {
     const { data: { user } } = await window.webiSupabase.auth.getUser();
-    if (!user) { location.href = "login.html"; return; }
+    if (!user) { location.href = "../login.html"; return; }
     const products = [...selected].map(id => phones.find(p => p.id === id)).filter(Boolean);
     const { error } = await window.webiSupabase.from("webi_saved_comparisons").insert({title:products.map(p=>p.name).join(" vs "),products});
     if (error) throw error;
@@ -435,7 +435,7 @@ document.getElementById("openCompare").addEventListener("click",()=>document.get
 const schema={
  "@context":"https://schema.org",
  "@graph":[
-  {"@type":"WebPage","@id":"https://webi1008.github.io/Webi/best-smartphones-under-20000/#webpage","url":"https://webi1008.github.io/Webi/best-smartphones-under-20000/","name":"Best Smartphones Under ₹20,000 in India (August 2026) | Webi","description":"Compare current smartphones under ₹20,000 in India by price, performance, display, camera, battery, RAM and storage."},
+  {"@type":"WebPage","@id":"https://webi1008.github.io/Webi/best-smartphones-under-20000/#webpage","url":"https://webi1008.github.io/Webi/best-smartphones-under-20000/","name":"Best Smartphones Under ₹20,000 in India | Webi","description":"Compare current smartphones under ₹20,000 in India by price, performance, display, camera, battery, RAM and storage."},
   {"@type":"BreadcrumbList","itemListElement":[
     {"@type":"ListItem","position":1,"name":"Webi","item":"https://webi1008.github.io/Webi/"},
     {"@type":"ListItem","position":2,"name":"Smartphones","item":"https://webi1008.github.io/Webi/"},
