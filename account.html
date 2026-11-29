@@ -9,10 +9,10 @@
 </main>
 <script type="module">
 import {supabase} from "./js/supabase-client.js";
-import {requireSignedIn,bindLogout} from "./js/auth.js";
+import {requireSignedIn,bindLogout,getMyRole} from "./js/auth.js";
 const user=await requireSignedIn();
 const wishlistEl=document.querySelector("#wishlist"), comparisonsEl=document.querySelector("#comparisons");
-if(user){document.querySelector("#welcome").textContent="Signed in as "+user.email;bindLogout(document.querySelector("#logout"));await Promise.all([loadWishlist(),loadComparisons()]);}
+if(user){document.querySelector("#welcome").textContent="Signed in as "+user.email;bindLogout(document.querySelector("#logout"));try{const role=await getMyRole();if(role==="admin"||role==="super_admin"){const link=document.createElement("a");link.href="admin.html";link.textContent="Open Admin Dashboard";link.className="secondary-btn";document.querySelector("#message").after(link);}}catch(e){console.warn("Could not read account role",e);}await Promise.all([loadWishlist(),loadComparisons()]);}
 function safe(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 async function loadWishlist(){
  const {data,error}=await supabase.from("webi_wishlist").select("id,product_id,product_name,created_at").order("created_at",{ascending:false});
