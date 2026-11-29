@@ -1,4 +1,62 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Webi admin | Webi</title><meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="css/auth.css"></head>
-<body><nav class="auth-nav"><a class="brand" href="index.html">Webi</a><a href="index.html">View website</a></nav><main class="account-shell"><section class="account-card"><h1>Webi administration</h1><p id="admin-status">Checking administrator access…</p><button class="secondary-btn" id="logout">Sign out</button></section><section class="account-card"><h2>Product management – next stage</h2><p>This protected starter dashboard will be connected to secure product create, edit and delete operations after the database is configured.</p></section></main>
-<script type="module">import {requireAdmin,bindLogout} from "./js/auth.js";const user=await requireAdmin();if(user){document.querySelector("#admin-status").textContent="Administrator access confirmed for "+user.email;bindLogout(document.querySelector("#logout"));}</script></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Webi Admin Dashboard</title>
+<link rel="stylesheet" href="css/auth.css">
+<style>
+body{background:#f4f7fc;color:#152238;font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+.admin-wrap{max-width:1180px;margin:30px auto;padding:0 18px 60px}
+.admin-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.admin-head h1{font-size:32px;margin:0}.muted{color:#667085}
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.admin-card{background:#fff;border:1px solid #e5eaf1;border-radius:18px;padding:22px;box-shadow:0 8px 24px rgba(20,45,80,.05);margin-bottom:18px}
+.admin-card h2{font-size:21px;margin:0 0 6px}
+.admin-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.admin-form label{display:grid;gap:6px;font-size:13px;font-weight:750}
+.admin-form input{width:100%;border:1px solid #d8e0eb;border-radius:10px;padding:11px 12px;background:#fff;color:#152238}
+.admin-form .wide{grid-column:1/-1}
+.admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.admin-btn{border:0;border-radius:10px;padding:10px 14px;font-weight:800;cursor:pointer;background:#075ee8;color:white}
+.admin-btn.secondary{background:#eef4ff;color:#075ee8;border:1px solid #d9e6ff}
+.admin-btn.danger{background:#fff1f2;color:#b4233c;border:1px solid #ffd3d9}
+.admin-btn:disabled{opacity:.55;cursor:wait}
+.admin-table-wrap{overflow:auto;margin-top:14px}
+.admin-table{border-collapse:collapse;width:100%;min-width:600px}
+.admin-table th,.admin-table td{padding:11px 10px;border-bottom:1px solid #edf0f4;text-align:left;font-size:13px}
+.admin-table th{background:#f7f9fc;color:#475467}
+.status{padding:10px 12px;border-radius:10px;background:#eef4ff;color:#244b86;margin:12px 0}
+.status.error{background:#fff1f2;color:#b4233c}
+.hidden{display:none!important}
+@media(max-width:760px){.admin-grid{grid-template-columns:1fr}.admin-form{grid-template-columns:1fr}.admin-form .wide{grid-column:auto}.admin-head h1{font-size:27px}}
+</style>
+</head>
+<body>
+<nav class="auth-nav"><a class="brand" href="index.html">Webi</a><a href="account.html">My account</a></nav>
+<main class="admin-wrap">
+<header class="admin-head"><div><h1>Admin Dashboard</h1><p class="muted">Manage Webi products and administrator access.</p></div><button class="secondary-btn" id="signOut" type="button">Sign out</button></header>
+<p id="adminStatus" class="status" role="status">Checking your administrator access…</p>
+<div id="adminContent" class="hidden">
+<section class="admin-grid">
+<article class="admin-card">
+<h2 id="productFormTitle">Add a product</h2><p class="muted">Products saved here are stored in Supabase.</p>
+<form id="productForm" class="admin-form">
+<input type="hidden" id="productId">
+<label>Product name<input id="productName" required maxlength="180"></label>
+<label>Brand<input id="productBrand" maxlength="100"></label>
+<label>Category<input id="productCategory" maxlength="100" placeholder="Smartphones"></label>
+<label>Price (₹)<input id="productPrice" type="number" min="0" step="0.01"></label>
+<label class="wide">Image URL<input id="productImage" type="url" placeholder="https://…"></label>
+<label class="wide">Retailer URL<input id="productUrl" type="url" placeholder="https://…"></label>
+<div class="admin-actions wide"><button class="admin-btn" id="saveProduct" type="submit">Save product</button><button class="admin-btn secondary" id="cancelEdit" type="button">Clear form</button></div>
+</form></article>
+<article class="admin-card">
+<h2>Admin access</h2><p class="muted">Only the Super Admin can add or remove administrators. The person must already have a Webi account.</p>
+<form id="adminForm" class="admin-form"><label class="wide">Registered user's email<input id="adminEmail" type="email" required placeholder="name@example.com"></label><div class="admin-actions wide"><button class="admin-btn" type="submit">Make Admin</button></div></form>
+<div id="adminListSection" class="hidden"><h3 style="margin:20px 0 4px">Current administrators</h3><div id="adminList" class="admin-table-wrap"></div></div>
+<p id="adminHelp" class="muted" style="margin-top:12px;font-size:13px"></p>
+</article></section>
+<section class="admin-card"><h2>Product catalogue</h2><p class="muted">Edit or remove records in the products table.</p><div id="productList" class="admin-table-wrap">Loading products…</div></section>
+</div></main>
+<script type="module" src="js/admin.js"></script>
+</body></html>
