@@ -9,7 +9,7 @@ This branch adds a starter authentication flow while leaving the existing compar
 4. Never put a Supabase secret key or legacy service_role key in this public repository.
 
 ## 2. Create the database
-Open Supabase SQL Editor and run `supabase/schema.sql`.
+Open Supabase SQL Editor and run `supabase/schema.sql`. This creates the authentication tables, role policies, and the exact `webi_wishlist` / `webi_saved_comparisons` tables used by the website. The separate `supabase/saved-items.sql` is retained as a standalone migration for existing projects; do not run it unless you need to apply only the saved-items tables.
 
 ## 3. Configure Authentication URLs
 In Authentication > URL Configuration set:
@@ -36,8 +36,8 @@ Public sign-up always assigns the customer role. Do not expose role assignment i
 - Test password recovery and sign out.
 
 ## Scope and production notes
-- The existing comparison page is not changed in this starter branch.
-- Wishlist and comparison tables exist but are not yet wired to page controls.
+- The comparison page uses the shared Supabase client exposed as `window.webiSupabase` for its existing classic-script handlers.
+- Wishlist and saved comparisons are wired to `webi_wishlist` and `webi_saved_comparisons`; row-level security restricts each record to its owner.
 - Admin page is protected starter UI; product CRUD and user management are not implemented yet.
 - Browser redirects are not the security boundary; database RLS policies enforce access.
 - Admin user management must use a server-side Edge Function, never a browser-exposed service key.
