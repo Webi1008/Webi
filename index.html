@@ -442,7 +442,7 @@ async function toggleWishlist(id, button){
       if (error) throw error;
       wishlistIds.delete(id);
     } else {
-      const { error } = await supabase.from("webi_wishlist").insert({product_id:id,product_name:product.name,product_data:product});
+      const { error } = await window.webiSupabase.from("webi_wishlist").insert({product_id:id,product_name:product.name,product_data:product});
       if (error) throw error;
       wishlistIds.add(id);
     }
@@ -451,9 +451,9 @@ async function toggleWishlist(id, button){
 }
 async function loadWishlistIds(){
   try {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { user } } = await window.webiSupabase.auth.getUser();
     if (!user) return;
-    const { data, error } = await supabase.from("webi_wishlist").select("product_id");
+    const { data, error } = await window.webiSupabase.from("webi_wishlist").select("product_id");
     if (error) throw error;
     (data || []).forEach(item => wishlistIds.add(item.product_id));
     render();
@@ -462,7 +462,7 @@ async function loadWishlistIds(){
 async function saveCurrentComparison(){
   if (selected.size < 2) { alert("Select at least two phones before saving a comparison."); return; }
   try {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { user } } = await window.webiSupabase.auth.getUser();
     if (!user) { location.href = "login.html"; return; }
     const products = [...selected].map(id => phones.find(p => p.id === id)).filter(Boolean);
     const { error } = await window.webiSupabase.from("webi_saved_comparisons").insert({title:products.map(p=>p.name).join(" vs "),products});
@@ -583,7 +583,7 @@ renderQuickPicks(); render(); updateCompare();
     }
   }
 
-  const { data: { user } } = await supabase.auth.getUser();
+  const { data: { user } } = await window.webiSupabase.auth.getUser();
   await updateAuthNavigation(user);
   supabase.auth.onAuthStateChange((_event, session) => {
     updateAuthNavigation(session?.user ?? null);
