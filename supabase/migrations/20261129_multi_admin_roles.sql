@@ -38,6 +38,9 @@ $$;
 revoke all on function public.webi_is_admin() from public, anon;
 grant execute on function public.webi_is_admin() to authenticated;
 
+grant insert, update, delete on public.products to authenticated;
+grant usage, select on sequence public.products_id_seq to authenticated;
+
 drop policy if exists products_admin_insert on public.products;
 create policy products_admin_insert on public.products
   for insert to authenticated with check ((select public.webi_is_admin()));
