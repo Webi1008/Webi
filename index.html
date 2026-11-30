@@ -173,6 +173,12 @@ footer{background:#111c31;padding:42px 30px}.footer-inner{max-width:1360px}
   #productGrid .product-image{height:190px;min-height:190px;padding:14px}
 }
 
+
+/* Consistent product image fitting across the homepage catalogue */
+#productGrid .product-image{height:220px;min-height:220px;padding:16px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#productGrid .product-image img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;flex:0 1 auto}
+@media(max-width:650px){#productGrid .product-image{height:190px;min-height:190px;padding:14px}}
+
 </style>
 <script type="application/ld+json" id="webiSchema">{"@context":"https://schema.org","@type":"WebSite","name":"Webi","url":"https://webi1008.github.io/Webi/","description":"Compare products and make smarter buying decisions."}</script>
 </head><body>
