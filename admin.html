@@ -16,6 +16,9 @@ body{background:#f4f7fc;color:#152238;font-family:Inter,system-ui,-apple-system,
 .admin-form label{display:grid;gap:6px;font-size:13px;font-weight:750}
 .admin-form input{width:100%;border:1px solid #d8e0eb;border-radius:10px;padding:11px 12px;background:#fff;color:#152238}
 .admin-form .wide{grid-column:1/-1}
+.product-image-preview{height:190px;max-width:100%;border:1px dashed #c8d5e6;border-radius:13px;background:linear-gradient(145deg,#f8faff,#edf2fa);display:grid;place-items:center;overflow:hidden;padding:12px;color:#718096;font-size:13px;text-align:center}
+.product-image-preview img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
+.product-image-preview.has-image{border-style:solid;background:#f8faff}
 .admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .admin-btn{border:0;border-radius:10px;padding:10px 14px;font-weight:800;cursor:pointer;background:#075ee8;color:white}
 .admin-btn.secondary{background:#eef4ff;color:#075ee8;border:1px solid #d9e6ff}
@@ -60,7 +63,7 @@ body{background:#f4f7fc;color:#152238;font-family:Inter,system-ui,-apple-system,
 <label>Brand<input id="productBrand" maxlength="100"></label>
 <label>Category<input id="productCategory" maxlength="100" placeholder="Smartphones"></label>
 <label>Price (₹)<input id="productPrice" type="number" min="0" step="0.01"></label>
-<label class="wide">Image URL<input id="productImage" type="url" placeholder="https://…"></label>
+<label class="wide">Image URL<input id="productImage" type="url" placeholder="https://…"></label><div class="wide"><div id="productImagePreview" class="product-image-preview" aria-live="polite">Image preview will appear here</div><p class="muted" style="font-size:12px;margin:7px 0 0">Preview only · Full image will be fitted without cropping.</p></div>
 <label class="wide">Amazon / Main Retailer URL<input id="productUrl" type="url" placeholder="https://…"></label>
 <label class="wide">Flipkart URL<input id="productFlipkartUrl" type="url" placeholder="https://…"></label>
 <details class="wide"><summary>Smartphone comparison details (optional)</summary><div class="admin-form" style="margin-top:12px">
