@@ -39,7 +39,35 @@
   <!-- Dedicated buying guide -->
   <url>
     <loc>https://webi1008.github.io/Webi/best-smartphones-under-20000/</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <url>
+    <loc>https://webi1008.github.io/Webi/best-earbuds-under-2000/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <url>
+    <loc>https://webi1008.github.io/Webi/best-laptops-under-80000/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <url>
+    <loc>https://webi1008.github.io/Webi/best-smartwatches-under-3000/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <url>
+    <loc>https://webi1008.github.io/Webi/best-headphones-under-5000/</loc>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
