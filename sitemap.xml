@@ -72,4 +72,32 @@
     <priority>0.9</priority>
   </url>
 
+  <url>
+    <loc>https://webi1008.github.io/Webi/best-smartphones-under-15000/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <url>
+    <loc>https://webi1008.github.io/Webi/best-televisions-under-30000/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <url>
+    <loc>https://webi1008.github.io/Webi/best-kitchen-appliances-under-10000/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <url>
+    <loc>https://webi1008.github.io/Webi/best-gaming-products-under-5000/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
 </urlset>
