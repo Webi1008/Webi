@@ -26,7 +26,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 import {supabase} from "./js/supabase-client.js";
 const BASE="/Webi/",$=id=>document.getElementById(id),id=new URLSearchParams(location.search).get("id");
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function safe(v){try{const u=new URL(String(v||""),location.href);return ["https:","http:"].includes(u.protocol)?u.href:"";}catch{return "";}}
+function safe(v){if(!v||v==="#")return "";try{const u=new URL(String(v),location.href);return ["https:","http:"].includes(u.protocol)?u.href:"";}catch{return "";}}
 function money(v){const n=Number(v);return v==null||v===""||!Number.isFinite(n)?"Price not listed":"₹"+n.toLocaleString("en-IN");}
 function spec(label,value,suffix=""){return value===null||value===undefined||value===""?"":'<div class="spec"><strong>'+label+'</strong><span>'+esc(value)+esc(suffix)+'</span></div>';}
 async function load(){if(!id||!/^\d+$/.test(id)){$("content").innerHTML='<div class="empty">Product not found. <a href="'+BASE+'">Return to Webi</a></div>';return;}const {data:p,error}=await supabase.from("products").select("id,name,brand,category,price,rating,image,retailer_url,amazon_url,flipkart_url,ram,storage,battery,display,processor,camera,front_camera,tag,flags,rank,created_at").eq("id",id).maybeSingle();if(error||!p){$("content").innerHTML='<div class="empty">We could not find this product. It may have been removed. <a href="'+BASE+'">Browse all products</a></div>';return;}
