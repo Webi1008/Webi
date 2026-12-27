@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en-IN">
 <head>
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4962297179934457" crossorigin="anonymous"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -135,6 +134,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
 })(window,document,'script','dataLayer','GTM-KKVB2L8Z');</script>
 <!-- End Google Tag Manager -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4962297179934457" crossorigin="anonymous"></script>
 </head>
 
 <body>
@@ -247,7 +247,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <details><summary>Which phone has the biggest battery under ₹20,000?</summary><p>The realme P4R 5G in this page's dataset is listed with an 8,000mAh battery. Other current options such as Moto G57 Power, vivo T5 Lite 5G and OPPO K14x also emphasize battery capacity.</p></details>
       <details><summary>Should I buy 5G under ₹20,000?</summary><p>If you expect to keep the phone for several years and your network supports 5G, a 5G phone can be a sensible choice. Still compare the complete hardware package.</p></details>
       <details><summary>Are the prices on this page fixed?</summary><p>No. Retail prices, bank offers, exchange offers and stock can change. Webi should send users to the retailer so they can confirm the final live price before purchasing.</p></details>
-      <details><summary>Does Webi sell these phones?</summary><p>No. Webi is a comparison and discovery platform. Retailer buttons take users to external shopping/search pages.</p></details>
+      <details><summary>Does Webi sell these phones?</summary><p>No. Webi is a comparison and discovery platform. Retailer buttons take users to the retailer product page.</p></details>
     </div>
   </section>
 
@@ -256,10 +256,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <p class="panel-sub">Continue comparing products before you buy.</p>
     <div class="chips">
       <a class="chip" href="../">All Products</a>
-      <a class="chip" href="../#catalogue">Best Laptops Under ₹50K</a>
-      <a class="chip" href="../#catalogue">Best Earbuds Under ₹5K</a>
+      <a class="chip" href="../best-laptops-under-80000/">Best Laptops Under ₹80K</a>
+      <a class="chip" href="../best-earbuds-under-2000/">Best Earbuds Under ₹2K</a>
+      <a class="chip" href="../best-smartwatches-under-3000/">Best Smartwatches Under ₹3K</a>
+      <a class="chip" href="../best-headphones-under-5000/">Best Headphones Under ₹5K</a>
     </div>
-    <p class="note">Retailer buttons below use retailer search pages rather than unverified individual product URLs. This avoids broken links when a product listing changes.</p>
+    <p class="note">Retailer buttons open the retailer product page for each phone. Prices and availability can change, so confirm the final price with the retailer.</p>
   </section>
 </main>
 
@@ -308,6 +310,8 @@ function populateBrandOptions(){
 }
 
 function safeHttpUrl(value){try{const u=new URL(String(value||""));return u.protocol==="https:"||u.protocol==="http:"?u.href:"";}catch{return "";}}
+function retailerLabel(url){try{const h=new URL(url).hostname.replace(/^www\./,"").toLowerCase();if(h.includes("amazon."))return "Amazon";if(h.includes("flipkart."))return "Flipkart";if(h.includes("croma."))return "Croma";if(h.includes("reliancedigital."))return "Reliance Digital";if(h.includes("tataneu."))return "Tata Neu";if(h.includes("vijaysales."))return "Vijay Sales";if(h.includes("poorvika."))return "Poorvika";if(h.includes("sangeetha"))return "Sangeetha";const name=h.split(".")[0].replace(/[-_]/g," ");return name?name.charAt(0).toUpperCase()+name.slice(1):"Retailer";}catch{return "Retailer";}}
+function buyButtons(p){const seen=new Set(),links=[];for(const v of [p.amazon,p.flipkart,p.retailer]){const u=safeHttpUrl(v);if(!u||seen.has(u))continue;seen.add(u);links.push(u);}return links.map((u,i)=>`<a class="btn${i===0?" buy":""}"${i===0?"":' style="background:#f3f5f8;color:#27364d"'} href="${u}" target="_blank" rel="sponsored nofollow noopener">${retailerLabel(u)}</a>`).join("");}
 function rupee(n){return n==null || Number.isNaN(Number(n)) ? "Price not listed" : "₹"+Number(n).toLocaleString("en-IN")}
 function render(){
   let list=phones.filter(p=>{
@@ -351,13 +355,9 @@ function cardHTML(p){
       </div>
       <div class="actions">
         <button class="btn compare ${isSel?"selected":""}" data-compare="${p.id}">${isSel?"✓ Added":"＋ Compare"}</button>
-        <a class="btn buy" href="${safeHttpUrl(p.amazon) || "https://www.amazon.in/s?k="+encodeURIComponent(p.name)}" target="_blank" rel="sponsored nofollow noopener">Amazon</a>
+        ${buyButtons(p)}
       </div>
       <button class="btn wishlist-btn" data-wishlist="${p.id}" type="button" style="width:100%;margin-top:8px;background:#fff0f2;color:#b42345;border:1px solid #ffd6de">${wishlistIds.has(p.id)?"♥ Saved":"♡ Save to wishlist"}</button>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
-        <a class="btn" style="background:#f3f5f8;color:#27364d" href="${safeHttpUrl(p.flipkart) || "https://www.flipkart.com/search?q="+encodeURIComponent(p.name)}" target="_blank" rel="sponsored nofollow noopener">Flipkart</a>
-        <a class="btn" style="background:#f3f5f8;color:#27364d" href="https://www.google.com/search?q=${encodeURIComponent(p.brand+" official store India")}" target="_blank" rel="noopener">Brand Store</a>
-      </div>
     </div>
   </article>`;
 }
@@ -454,7 +454,7 @@ const schema={
     {"@type":"ListItem","position":2,"name":"Smartphones","item":"https://webi1008.github.io/Webi/"},
     {"@type":"ListItem","position":3,"name":"Best Smartphones Under ₹20,000","item":"https://webi1008.github.io/Webi/best-smartphones-under-20000/"}
   ]},
-  {"@type":"ItemList","name":"Best Smartphones Under ₹20,000 in India","itemListOrder":"https://schema.org/ItemListOrderAscending","numberOfItems":phones.length,"itemListElement":phones.map((p,i)=>({"@type":"ListItem","position":i+1,"name":p.name,"url":"https://www.google.com/search?q="+encodeURIComponent(p.name+" India")}))
+  {"@type":"ItemList","name":"Best Smartphones Under ₹20,000 in India","itemListOrder":"https://schema.org/ItemListOrderAscending","numberOfItems":phones.length,"itemListElement":phones.map((p,i)=>({"@type":"ListItem","position":i+1,"name":p.name,"url":"https://webi1008.github.io/Webi/product.html?id="+p.id}))
   },
   {"@type":"FAQPage","mainEntity":[
     {"@type":"Question","name":"Which is the best smartphone under ₹20,000?","acceptedAnswer":{"@type":"Answer","text":"There is no single best phone for every buyer. Compare performance, battery, display, camera, storage and price to find the right fit."}},
@@ -464,7 +464,7 @@ const schema={
   ]}
  ]
 };
-function updateStructuredData(){schema["@graph"][2].numberOfItems=phones.length;schema["@graph"][2].itemListElement=phones.map((p,i)=>({"@type":"ListItem","position":i+1,"name":p.name,"url":"https://www.google.com/search?q="+encodeURIComponent(p.name+" India")}));document.getElementById("schema").textContent=JSON.stringify(schema);}
+function updateStructuredData(){schema["@graph"][2].numberOfItems=phones.length;schema["@graph"][2].itemListElement=phones.map((p,i)=>({"@type":"ListItem","position":i+1,"name":p.name,"url":"https://webi1008.github.io/Webi/product.html?id="+p.id}));document.getElementById("schema").textContent=JSON.stringify(schema);}
 updateStructuredData();
 
 function renderQuickPicks(){
@@ -494,7 +494,7 @@ async function loadPhones(){
     .eq("category","Smartphones").gt("price",0).lte("price",20000)
     .order("rank",{ascending:true,nullsFirst:false}).order("created_at",{ascending:false});
   if(error){productsEl.innerHTML='<div class="empty">Smartphones could not be loaded. Please refresh the page.</div>';resultCount.textContent="Could not load live catalogue";console.error("Webi smartphone catalogue:",error.message);return;}
-  phones=(data||[]).map((p,i)=>({id:Number(p.id),rank:Number(p.rank)||i+1,brand:p.brand||"Other",name:p.name,price:p.price==null?null:Number(p.price),rating:p.rating==null?null:Number(p.rating),ram:Number(p.ram)||0,storage:Number(p.storage)||0,battery:Number(p.battery)||0,display:p.display||"",processor:p.processor||"",camera:p.camera||"",front:p.front_camera||"",tag:p.tag||"Smartphone",flags:Array.isArray(p.flags)?p.flags:[],amazon:p.amazon_url||p.retailer_url||"",flipkart:p.flipkart_url||""}));
+  phones=(data||[]).map((p,i)=>({id:Number(p.id),rank:Number(p.rank)||i+1,brand:p.brand||"Other",name:p.name,price:p.price==null?null:Number(p.price),rating:p.rating==null?null:Number(p.rating),ram:Number(p.ram)||0,storage:Number(p.storage)||0,battery:Number(p.battery)||0,display:p.display||"",processor:p.processor||"",camera:p.camera||"",front:p.front_camera||"",tag:p.tag||"Smartphone",flags:Array.isArray(p.flags)?p.flags:[],amazon:p.amazon_url||"",flipkart:p.flipkart_url||"",retailer:p.retailer_url||""}));
   populateBrandOptions();renderQuickPicks();render();updateCompare();updateStructuredData();document.getElementById("phoneCountPill").textContent=phones.length+" phones in catalogue";
 }
 </script>
